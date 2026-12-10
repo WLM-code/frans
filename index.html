@@ -224,6 +224,18 @@ details.nums summary::after{content:" ▾"}
 .fb .typed,.fb .typed b{font-family:'Nunito',sans-serif}
 .fb .row .fbtxt{flex:1;min-width:0;margin:0 0 12px;font-size:16px}
 .fb .typed{margin:0 0 8px}
+
+.rules{padding:0;margin:18px 0 6px}
+.rules summary{padding:14px 16px;font-weight:900;font-size:17px;cursor:pointer}
+.rl{padding:4px 16px 12px;border-top:1.5px dashed rgba(27,42,107,.25)}
+.rl>b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;display:block;margin-top:8px}
+.rl p{margin:4px 0 0;line-height:1.45;font-size:15px}
+.rl p b{font-weight:900}
+.burger{display:block;width:150px;height:150px;border-radius:18px;border:1.5px solid var(--ink);margin:8px 0 2px;object-fit:cover}
+.snd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.snd span{background:#fff6d6;border:1.5px solid var(--ink);border-radius:12px;padding:5px 10px;font-size:15px}
+.prompt.ts{font-size:20px;line-height:1.4;font-family:'Nunito',sans-serif}
+.pic{font-size:54px;line-height:1;margin:2px 0}
 </style>
 </head>
 <body>
@@ -236,14 +248,14 @@ details.nums summary::after{content:" ▾"}
 /* ============ DATA ============ */
 const THEMES_RAW=[
 {n:1,name:'Beleefdheden',sub:'',emoji:'🎩',badge:'Politesse',color:'#f6c548',data:`#p
-vous|u (beleefd)
+vous|u
 je|ik
-moi|mij
+moi|mij, ík
 #w
-parlez|u spreekt / jullie spreken
-parle|ik spreek
-excusez-moi|neem me niet kwalijk
-peux|ik kan
+parlez|spreekt
+parle|spreek
+excusez(-moi)|excuseer
+peux|mag, kan
 #z
 un monsieur|een meneer
 une madame|een mevrouw
@@ -254,52 +266,53 @@ une bonne soirée|een fijne avond
 #o
 non|nee
 oui|ja
-merci|dank je wel
+merci|bedankt
+beaucoup|veel, hartstikke
 s’il vous plaît|alstublieft
-bonjour|goedendag
-bonsoir|goedenavond
+bonjour|goededag
+bonsoir|goedeavond
 pardon|sorry
 au revoir|tot ziens
 et|en
 (ne) pas|niet`},
 {n:2,name:'Kennismaken',sub:'',emoji:'👋',badge:'Enchanté',color:'#8ec5ee',data:`#p
-tu|jij
-ça|dat
-toi|jou
-me|me
-te|je (lijdend voorwerp)
+tu|jij, je
+toi|jíj
+te|je, jou
+me|me, mij
+ça|het, dat
 #w
-suis|ik ben
-appelle|ik heet
-appelles|jij heet
-va|gaat
-allez|u gaat / jullie gaan
+suis|ben
+m’appelle|heet|t’appelles
+t’appelles|heet|m’appelle
+va|gaat|allez
+allez|gaat|va
 #z
-une bonne nuit|een goede nacht
+une bonne nuit|een fijne nacht (welterusten)
 #o
 comment|hoe
 très|heel
 bien|goed
 mal|slecht
 un petit peu|een beetje
-salut|hoi
+salut|hoi, doei
 aussi|ook
 à demain|tot morgen
 à plus|tot later
 enchanté|aangenaam`},
-{n:3,name:'Iets bestellen',sub:'',emoji:'☕',badge:'Garçon!',color:'#f6a9b9',data:`#w
+{n:3,name:'Iets bestellen',sub:'Bestellen in een café',emoji:'☕',badge:'Garçon!',color:'#f6a9b9',data:`#w
 est|is
-avez|u hebt / jullie hebben
-voudrais|ik wil graag
+avez|heeft
+voudrais|zou graag willen
 manger|eten
 boire|drinken
 #z
-un menu|een menukaart
+un menu|een menu
 un café|een koffie
 un thé|een thee
 un jus de pomme|een appelsap
 un jus d’orange|een sinaasappelsap
-un soda (coca, pepsi, fanta)|een frisdrank
+un soda (un coca, un fanta)|een frisdrank
 un sandwich|een broodje
 un croissant|een croissant
 une crêpe|een pannenkoek
@@ -309,7 +322,7 @@ une personne|een persoon
 pour|voor
 parfait|perfect
 ou|of
-seulement|alleen maar`},
+seulement|alleen`},
 {n:4,name:'Afrekenen',sub:'',emoji:'💶',badge:'L’addition',color:'#86d4b4',nums:true,data:`#w
 payer|betalen
 fait|maakt
@@ -486,30 +499,46 @@ Bonsoir monsieur !|Goedenavond meneer!
 Excusez-moi, vous parlez anglais ?|Neem me niet kwalijk, spreekt u Engels?
 Oui, je parle français.|Ja, ik spreek Frans.
 Non, je ne parle pas anglais.|Nee, ik spreek geen Engels.
-Merci, au revoir !|Dank je wel, tot ziens!
+Merci beaucoup, au revoir !|Dank je wel, tot ziens!
 Pardon, je ne parle pas français.|Sorry, ik spreek geen Frans.
 Une bonne journée et une bonne soirée !|Een fijne dag en een fijne avond!
+Est-ce que vous parlez français ?|Spreekt u Frans?
+Parlez-vous anglais ?|Spreekt u Engels?
+Vous parlez anglais et français ?|Spreekt u Engels en Frans?
 Bonjour monsieur, je peux, s’il vous plaît ?|Goedendag meneer, mag ik, alstublieft?`,
 2:`Salut ! Comment ça va ?|Hoi! Hoe gaat het?
 Ça va très bien, merci.|Het gaat heel goed, dank je wel.
 Ça va mal.|Het gaat slecht.
-Je m’appelle Anna.|Ik heet Anna.
+Je m’appelle Charlie.|Ik heet Charlie.
 Comment tu t’appelles ?|Hoe heet jij?
 Comment allez-vous ?|Hoe gaat het met u?
 Enchanté ! Et toi ?|Aangenaam! En jij?
 Bonne nuit, à demain !|Goede nacht, tot morgen!
 Moi aussi, ça va bien.|Ik ook, het gaat goed.
-Ça va un petit peu mal.|Het gaat een beetje slecht.`,
-3:`Je voudrais un café, s’il vous plaît.|Ik wil graag een koffie, alstublieft.
-Vous avez un menu ?|Hebt u een menukaart?
-Une table pour une personne, s’il vous plaît.|Een tafel voor één persoon, alstublieft.
-Je voudrais un thé ou un café.|Ik wil graag een thee of een koffie.
+Ça va un petit peu mal.|Het gaat een beetje slecht.
+Tu parles un petit peu français ?|Spreek je een beetje Frans?
+Oui, je parle un petit peu français.|Ja, ik spreek een beetje Frans.
+Est-ce que vous parlez aussi anglais ?|Spreekt u ook Engels?
+Oui, je parle aussi anglais.|Ja, ik spreek ook Engels.
+Salut, comment ça va ?|Hoi, hoe gaat het?
+Moi, ça (ne) va pas très bien.|Het gaat niet heel goed met mij.|Met mij gaat het niet heel goed.
+Moi, ça va et toi ?|Met mij gaat het wel en met jou?|Met mij gaat het en met jou?
+Moi, ça va bien aussi, merci.|Met mij gaat het ook goed, dank je.`,
+3:`Bonjour Madame, c’est pour boire ou pour manger ?|Goedendag mevrouw, is het om te drinken of om te eten?
+Un thé et une crêpe, s’il vous plaît.|Een thee en een pannenkoek, alstublieft.
+C’est seulement pour boire.|Het is alleen om te drinken.
+Je voudrais un soda et un croissant, s’il vous plaît.|Ik zou graag een frisdrank en een croissant willen, alstublieft.
+Est-ce que vous avez une table pour une personne ?|Heeft u een tafel voor één persoon?
+Et pour moi, seulement un café.|En voor mij alleen een koffie.
+Excusez-moi Monsieur, avez-vous un menu ?|Pardon meneer, heeft u een menu?
+Et toi, tu voudrais un café aussi ?|En jij, zou jij ook een koffie willen?
+Oui, c’est parfait !|Ja, het is perfect!
+Non, c’est pas bien !|Nee, het is niet goed!
+Je voudrais manger un sandwich.|Ik zou graag een broodje willen eten.
+Je voudrais boire un jus d’orange.|Ik zou graag een sinaasappelsap willen drinken.
 Un jus de pomme et un croissant.|Een appelsap en een croissant.
-Je voudrais manger un sandwich.|Ik wil graag een broodje eten.
-Je voudrais boire un jus d’orange.|Ik wil graag een sinaasappelsap drinken.
-C’est parfait, merci !|Dat is perfect, dank je wel!
-Je voudrais seulement une crêpe.|Ik wil graag alleen maar een pannenkoek.
-Un soda, s’il vous plaît.|Een frisdrank, alstublieft.`,
+Je voudrais un thé ou un café.|Ik zou graag een thee of een koffie willen.
+Vous avez un menu ?|Heeft u een menu?`,
 4:`Combien ça coûte ?|Hoeveel kost het?
 Ça fait dix euros.|Dat maakt tien euro.
 Je peux payer par carte ?|Kan ik met pin betalen?
@@ -557,10 +586,10 @@ Mes parents sont gentils.|Mijn ouders zijn aardig.
 Ma sœur est petite et marrante.|Mijn zus is klein en grappig.
 Ils parlent avec mon frère.|Zij praten met mijn broer.
 Mes parents sont en vacances.|Mijn ouders zijn op vakantie.
-Il s’appelle Paul et elle s’appelle Julie.|Hij heet Paul en zij heet Julie.
+Il s’appelle Levi et elle s’appelle Julie.|Hij heet Levi en zij heet Julie.
 Qui est ton frère ?|Wie is jouw broer?
 Mon frère est seul.|Mijn broer is alleen.
-Ils s’appellent Paul et Julie.|Zij heten Paul en Julie.`,
+Ils s’appellent Levi et Julie.|Zij heten Levi en Julie.`,
 9:`J’aime la robe rouge.|Ik hou van de rode jurk.
 Tu aimes le jean bleu ?|Hou jij van de blauwe spijkerbroek?
 Je voudrais essayer le t-shirt blanc.|Ik wil graag het witte t-shirt passen.
@@ -580,10 +609,84 @@ Nous parlons français avec le voisin.|Wij spreken Frans met de buurman.
 Nous avons un voisin gentil.|Wij hebben een aardige buurman.
 Mon voisin vient de Paris.|Mijn buurman komt uit Parijs.
 Léa est ma meilleure copine.|Léa is mijn beste vriendin.
-Nous nous appelons Léa et Paul.|Wij heten Léa en Paul.
+Nous nous appelons Léa et Levi.|Wij heten Léa en Levi.
 Nous aimons la voisine.|Wij houden van de buurvrouw.`
 };
 
+const TS_RAW={
+1:`Je staat in een volle bus. Wanneer de bus plotseling remt, val je bijna om en ga je daarbij op de tenen van een mevrouw staan. Wat zeg je?|Oh pardon Madame, excusez-moi~Pardon Madame, excusez-moi~Excusez-moi Madame
+Je bent in een winkel en hebt de hulp van een verkoper nodig, maar die ziet je niet staan. Je wilt zijn aandacht trekken. Wat zeg je?|Excusez-moi, Monsieur, bonjour~Excusez-moi Monsieur~Bonjour Monsieur, excusez-moi
+Je komt een restaurant binnen. Het is avond en je begroet de vriendelijke ober. Wat zeg je?|Bonsoir Monsieur
+Je komt een bakkerij binnen. Het is ochtend en je begroet de verkoopster. Wat zeg je?|Bonjour Madame
+Je staat in de rij voor de kassa. Je hoeft alleen een stokbrood af te rekenen. De meneer voor jou heeft een kar vol, maar hij laat jou voorgaan. Wat zeg je?|Oh merci beaucoup Monsieur~Merci beaucoup Monsieur
+Je loopt overdag een dure zonnebrilwinkel in. Je wilt ze graag alleen passen. Net als je een dure pakt, komt de verkoper op je af. Wat zeg je?|Bonjour Monsieur, est-ce que je peux ?
+Je bent kleding aan het shoppen. Een verkoper vraagt of hij je kan helpen, maar jij wilt alleen rondkijken. Wat zeg je?|Non merci
+Het is avond en je bent de weg kwijt. Je ziet een mevrouw, spreekt haar aan en vraagt of ze Engels spreekt. Wat zeg je?|Bonsoir Madame, est-ce que vous parlez anglais ?~Bonsoir Madame, vous parlez anglais ?~Bonsoir Madame, parlez-vous anglais ?
+Je bent op een feestje en iemand biedt je iets te drinken aan en dat wil jij wel. Wat zeg je?|Ah oui merci~Oui merci
+Je bent op een feestje en iemand biedt je iets te eten aan wat jou niet lekker lijkt. Wimpel dit beleefd af. Wat zeg je?|Non merci
+Je hebt afgerekend bij de bakker. Je bedankt de verkoopster en neemt hartelijk afscheid. Wat zeg je?|Merci beaucoup, au revoir et bonne journée Madame
+Het is avond en je hebt net lekker gegeten in een restaurant. Bij vertrek bedank je de aardige serveerster. Wat zeg je?|Merci beaucoup Madame, au revoir et bonne soirée
+Een straatverkoper wil je souvenirs verkopen, maar jij hebt geen interesse. Wat zeg je?|Non merci
+In de supermarkt begint een mevrouw in het Frans tegen je te praten. Je verontschuldigt je dat je geen Frans spreekt. Wat zeg je?|Excusez-moi Madame, je (ne) parle pas français
+Je bent in de supermarkt op zoek naar iets. Je ziet een medewerker, vraagt zijn aandacht en vraagt of hij Engels spreekt. Wat zeg je?|Excusez-moi Monsieur, est-ce que vous parlez anglais ?~Excusez-moi Monsieur, vous parlez anglais ?~Excusez-moi Monsieur, parlez-vous anglais ?
+Je bent op een terrasje en stoot tegen de tafel van een meneer aan, waardoor hij zijn koffie over zich heen krijgt. Wat zeg je?|Oh pardon Monsieur, excusez-moi~Pardon Monsieur, excusez-moi
+Je staat in een volle bus. Dan komt er een plekje vrij. Je wilt er gaan zitten, maar er is nog iemand die dat ook wil. Hoe vraag je of jij mag?|Est-ce que je peux ?
+Een Française vraagt je: «Est-ce que vous parlez français ?» Wat antwoord je?|Non pas beaucoup~Non, je (ne) parle pas français~Non, excusez-moi~Non, pas beaucoup|Est-ce que vous parlez français ?
+Iemand vraagt je: «Parlez-vous anglais ?» Je spreekt Engels. Wat antwoord je?|Oui, je parle anglais|Parlez-vous anglais ?
+Iemand vraagt je: «Vous parlez anglais et français ?» Je spreekt alleen Engels. Wat antwoord je?|Non, je (ne) parle pas français et oui je parle anglais~Non, je (ne) parle pas français, oui je parle anglais|Vous parlez anglais et français ?`,
+2:`Het is ochtend op de camping. Je wilt naar het zwembad met Franse vrienden. Aangekomen bij hun tent, is alleen hun moeder aanwezig. Je begroet haar en stelt jezelf voor. Wat zeg je?|Bonjour Madame, je m’appelle …, enchanté~Bonjour Madame, je suis …, enchanté
+Het is avond op de camping. Je hebt afgesproken met Franse vrienden. Aangekomen bij hun tent zie je alleen hun vader. Je begroet hem en vraagt hoe het gaat. Wat zeg je?|Bonsoir Monsieur, comment allez-vous ?
+Het is karaoke-avond op de camping. Je zit naast een leuke jongen. Jullie blikken kruisen elkaar en jij grijpt die kans om jezelf voor te stellen en zijn naam te vragen. Wat zeg je?|Salut, je m’appelle … et toi ?~Salut, je suis … et toi ?
+Het is ochtend. In de campingwinkel kom je een vriend tegen die je gisteravond hebt ontmoet. Je staat stil om een praatje te maken en begint in het Frans. Wat zeg je?|Salut, ça va ?~Salut, comment ça va ?
+Het is avond op de camping. Je hebt de hele avond gechild met een Franse vriendin. Jullie hebben morgen weer afgesproken. Je neemt afscheid om te gaan slapen. Wat zeg je?|Bonne nuit et à demain~Bonne nuit, à demain
+Je komt een Franse vriend tegen, maar je hebt haast. Je hebt alleen tijd voor een snelle groet. Je laat hem wel weten dat je verwacht dat jullie elkaar later die dag weer zien. Wat zeg je?|Salut, à plus ~Salut, à plus ! Ça va ?
+Een Franse vriend zegt: «Salut, je m’appelle Jules et toi ?» Wat antwoord je? (Gebruik je eigen naam.)|Moi, je m’appelle …~Moi, c’est …~Je suis …~Je m’appelle …|Salut, je m’appelle Jules et toi ?
+Iemand vraagt je: «Est-ce que tu parles français ?» Wat antwoord je?|Oui, je parle un petit peu français~Non, je (ne) parle pas beaucoup français~Je parle très mal français|Est-ce que tu parles français ?
+Iemand vraagt je: «Est-ce que tu parles bien anglais ?» Wat antwoord je?|Oui, je parle très bien anglais~Non, je (ne) parle pas très bien anglais|Est-ce que tu parles bien anglais ?
+Een nieuwe vriend vraagt je: «Comment tu t’appelles ?» Wat antwoord je?|Je m’appelle … et toi ?~Je m’appelle …, et toi ?|Comment tu t’appelles ?
+Iemand vraagt je beleefd: «Comment allez-vous ?» Wat antwoord je?|Ça va merci et vous ?~Ça va, merci, et vous ?|Comment allez-vous ?
+Een Franse vriend zegt: «Ça va ?» Wat antwoord je?|Moi ça va, merci et toi ?~Moi, ça va et toi ?~Ça va, merci et toi ?|Ça va ?`,
+3:`Hallo meneer, ik zou graag een tafel willen voor één persoon.|Bonjour Monsieur, je voudrais une table pour une personne~Bonjour Monsieur, je voudrais une table pour une personne, s’il vous plaît
+Ik zou ook graag een broodje willen, alstublieft.|Je voudrais aussi un sandwich, s’il vous plaît~Je voudrais un sandwich aussi, s’il vous plaît
+Ik zou graag willen eten én drinken.|Je voudrais manger et boire
+Ja, dat is heel goed, hartstikke bedankt!|Oui, c’est très bien, merci beaucoup
+Pardon mevrouw, heeft u een tafel voor mij?|Pardon Madame, est-ce que vous avez une table pour moi ?~Pardon Madame, avez-vous une table pour moi ?~Pardon Madame, vous avez une table pour moi ?
+Dat is voor u.|C’est pour vous
+Het is alleen om te drinken.|C’est seulement pour boire
+Zou jij veel willen eten of een klein beetje?|Tu voudrais manger beaucoup ou un petit peu ?
+Mevrouw, mag ik eten ?|Madame, je peux manger ?~Madame, est-ce que je peux manger ?
+Ik zou graag een appelsap willen drinken en jij?|Je voudrais boire un jus de pomme et toi ?`
+};
+const BURGER='data:image/jpeg;base64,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';
+const RULES={
+1:[
+ {k:'Werkwoorden',p:'Ze spellen werkwoorden op zoveel verschillende manieren.<br><b>je parle</b> = ik spreek<br><b>vous parlez</b> = u spreekt'},
+ {k:'Mannelijk en vrouwelijk',p:'Veel woorden hebben mannelijke en vrouwelijke vormen, bijvoorbeeld: een <b>un monsieur</b> / <b>une madame</b>.'},
+ {k:'Hoofdletters',p:'Zonder <b>un</b> of <b>une</b> schrijf je <b>Madame</b> en <b>Monsieur</b> met een hoofdletter.'},
+ {k:'NIET',p:'Ze hebben 2 woorden voor NIET: <b>ne … pas</b>. Maar die gebruiken ze niet altijd allebei tegelijk. Het werkwoord zit ertussen, net als de burger.',img:true},
+ {k:'Vragen met est-ce que',p:'Als ze een vraag stellen, zetten ze niet alleen een vraagteken achteraan de zin, maar soms ook een speciaal woord vooraan: <b>Est-ce que</b> klinkt als “esseke”. Dit woord betekent niks, maar waarschuwt dat er een vraag volgt.'},
+ {k:'Vragen en woordvolgorde',p:'Als ze een vraag stellen, draaien ze soms wel (net als wij) en soms niet de woordvolgorde om van een zin.'}
+],
+2:[
+ {k:'Werkwoorden',p:'Ze spellen werkwoorden op zoveel verschillende manieren.<br><b>je parle</b> = ik spreek<br><b>tu parles</b> = jij spreekt<br><b>vous parlez</b> = u spreekt'},
+ {k:'Vragen',p:'Maar als je iets vraagt, verandert er juist weer niets aan de werkwoord-spelling!<br><b>Tu parles</b> = jij spreekt<br><b>Tu parles ?</b> = spreek jij?'},
+ {k:'GAAT',p:'Ook <b>gaat</b> spellen ze op verschillende manieren:<br><b>ça va</b> = het gaat<br><b>vous allez</b> = u gaat'},
+ {k:'What the functie?!',p:'<b>je</b> + <b>tu</b> = onderwerp<br><b>me</b> + <b>te</b> = lijdend voorwerp of meewerkend voorwerp<br><b>moi</b> + <b>toi</b> = nadruk'},
+ {k:'HEET',p:'Ook <b>heet</b> spellen ze op verschillende manieren:<br><b>Je m’appelle …</b> = ik heet …<br><b>Tu t’appelles …</b> = jij heet …'},
+ {k:'Heten is roepen',p:'Als Fransen zeggen hoe ze heten, zeggen ze letterlijk iets heel anders: “Ik me roep Obelix”.'}
+],
+3:[
+ {k:'VOUS',p:'Ze zijn zo beleefd! Ze blijven maar <b>u</b> zeggen in plaats van gewoon <b>jij</b>.'},
+ {k:'Werkwoorden bij elkaar',p:'Ze zetten de werkwoorden in een zin in groepjes bij elkaar.<br>Voorbeeld: <b>je voudrais manger un sandwich</b> = ik zou graag een broodje willen eten.'},
+ {k:'DE',p:'Ze plakken zelfstandige naamwoorden niet aan elkaar zoals wij, maar draaien de woorden om en plakken er het woordje <b>de</b> tussen.<br>Voorbeeld: <b>jus de pomme</b> = appelsap.'},
+ {k:'POUR',p:'<b>pour</b> heeft 2 betekenissen:<br>om te: <b>C’est pour manger</b><br>voor: <b>C’est pour toi</b>'}
+]};
+const SOUND={
+1:{tip:'De laatste letter van een Frans woord spreek je meestal niet uit. Klinker + N aan het einde van een woord zorgt voor een neusklank.',rows:[['ou','oe'],['oi','owa'],['ai','è'],['ez','ee'],['et','ee'],['é','ee']]},
+2:{tip:'Klankenbotsing: als klinkers van 2 verschillende woorden naast elkaar staan, hebben de Fransen vaak moeite met de uitspraak. Hun oplossing is de apostrof ’ : die lijmt woorden aan elkaar tot 1 klank.',rows:[['ci','si'],['co','ko'],['ça','sa'],['au','oo'],['en','a (neusklank)'],['ui','uwi']]},
+3:{tip:'De klemtoon ligt bij Franse woorden vaak op een andere lettergreep dan je zou verwachten.',rows:[['ce','se'],['er','ee'],['v','w'],['est','è'],['è','è'],['ê','è']]}
+};
+const TS=[];
 const SENTS=[];
 /* parse */
 const THEMES=THEMES_RAW.map(t=>{
@@ -597,7 +700,9 @@ const THEMES=THEMES_RAW.map(t=>{
   });
   const sents=(SENTS_RAW[t.n]||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split('|');return {th:t.n,fr:p[0],nl:p[1],alt:p[2]?p[2].split('~'):[],key:'s:'+p[0]};});
   sents.forEach(x=>SENTS.push(x));
-  return Object.assign({},t,{items,sents});
+  const ts=(TS_RAW[t.n]||'').split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const p=l.split('|');return {th:t.n,nl:p[0],fr:p[1].split('~').map(x=>x.trim()).filter(Boolean),frPrompt:p[2]||'',key:'t:'+t.n+':'+i};});
+  ts.forEach(x=>TS.push(x));
+  return Object.assign({},t,{items,sents,ts});
 });
 const ITEMS=THEMES.flatMap(t=>t.items);
 const themeBy=n=>THEMES[n-1];
@@ -660,15 +765,38 @@ function variants(fr,alt){
   return [...out];
 }
 /* typen: spelling moet kloppen, ook de accenten */
+const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function wildEq(p,i){
+  if(p.indexOf('…')<0)return p===i;
+  return new RegExp('^'+p.split('…').map(x=>escRe(x.trim()).replace(/ +/g,' ')).join('.+')+'$').test(i.replace(/ +/g,' '));
+}
+function tsVariants(list){
+  const out=new Set();
+  list.forEach(s=>{
+    const a=s.replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+    const b=s.replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+    [s,a,b].forEach(v=>{if(v)out.add(v);});
+  });
+  return [...out];
+}
 function checkTyped(input,answers){
   const i=strictN(input);if(!i)return null;
-  if(answers.map(strictN).includes(i))return {ok:true};
-  if(answers.map(looseN).includes(looseN(input)))return {ok:false,near:'accent'};
+  if(answers.some(a=>wildEq(strictN(a),i)))return {ok:true};
+  const li=looseN(input);
+  if(answers.some(a=>wildEq(looseN(a),li)))return {ok:false,near:'accent'};
   return {ok:false};
+}
+/* bij een joker (…) de woorden van de leerling invullen, zodat alleen de rest wordt vergeleken */
+function fillWild(a,typed){
+  if(a.indexOf('…')<0)return a;
+  const parts=a.split('…'),pre=parts[0].trim().split(/\s+/).filter(Boolean).length,suf=(parts[1]||'').trim().split(/\s+/).filter(Boolean).length;
+  const tw=typed.trim().split(/\s+/).filter(Boolean);
+  const mid=tw.length>pre+suf?tw.slice(pre,tw.length-suf).join(' '):'…';
+  return (parts[0].trim()+' '+mid+' '+(parts[1]||'').trim()).replace(/\s+/g,' ').trim();
 }
 function closest(typed,answers){
   const t=strictN(typed);let best=answers[0],bd=1e9;
-  answers.forEach(a=>{const d=lev(t,strictN(a));if(d<bd){bd=d;best=a;}});
+  answers.forEach(a=>{const f=fillWild(a,typed),d=lev(t,strictN(f));if(d<bd){bd=d;best=f;}});
   return best;
 }
 function diffHTML(typed,correct){
@@ -689,10 +817,23 @@ function diffHTML(typed,correct){
 /* praten: spraakherkenning, iets ruimer dan typen */
 function checkSpoken(alts,answers,sent,digits){
   const L=answers.map(looseN);
-  for(const a of alts){const la=looseN(a);if(digits&&la===digits)return true;if(L.includes(la))return true;}
+  for(const a of alts){const la=looseN(a);if(digits&&la===digits)return true;if(L.some(t=>wildEq(t,la)))return true;}
+  /* antwoorden met een naam erin: laat 1 tot 3 woorden weg en vergelijk de rest */
+  for(const t of L){
+    if(t.indexOf('…')<0)continue;
+    const pw=t.replace('…',' ').replace(/\s+/g,' ').trim();
+    for(const a of alts){
+      const w=looseN(a).split(' ');
+      for(let n=1;n<=3;n++)for(let st=1;st+n<=w.length;st++){
+        const rest=w.slice(0,st).concat(w.slice(st+n)).join(' '),d=lev(rest,pw);
+        if(d/Math.max(rest.length,pw.length)<=.12)return true;
+      }
+    }
+  }
   for(const a of alts){
     const la=looseN(a);
     for(const t of L){
+      if(t.indexOf('…')>=0)continue;
       const d=lev(la,t),mx=Math.max(la.length,t.length);
       if(sent?(d/mx<=.15):(t.length>=6&&d<=1))return true;
     }
@@ -720,7 +861,7 @@ const blank=()=>({v:2,themes:{},words:{},mix:{rounds:0,best:0},correct:0,rounds:
 let S=blank(),memOnly=false;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){memOnly=true;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-const T=n=>{S.themes[n]=Object.assign({rounds:0,best:0,stars:0,done:false,flash:0,sentBest:0,sentRounds:0,touched:false},S.themes[n]||{});return S.themes[n];};
+const T=n=>{S.themes[n]=Object.assign({rounds:0,best:0,stars:0,done:false,flash:0,sentBest:0,sentRounds:0,tsBest:0,tsRounds:0,spkRounds:0,touched:false},S.themes[n]||{});return S.themes[n];};
 const isDone=n=>!!(S.themes[n]&&S.themes[n].done);
 const unlocked=n=>n===1||isDone(n-1);
 const doneList=()=>THEMES.filter(t=>isDone(t.n)).map(t=>t.n);
@@ -775,7 +916,7 @@ function distract(item,pool,field,count){
   for(const l of lists){
     for(const c of l){
       if(res.length>=count)return res;
-      if(c.fr===item.fr||used.has(c[field]))continue;
+      if(c.fr===item.fr||used.has(c[field])||c.nl===item.nl)continue;
       used.add(c[field]);res.push(c[field]);
     }
   }
@@ -811,7 +952,7 @@ function numQ(kind,n){
   }
   return q;
 }
-const PROPER=new Set(['Paris','Londres','Berlin','Liège','Luik','Londen','Berlijn','Parijs','Anna','Marie','Paul','Julie','Léa']);
+const PROPER=new Set(['Paris','Londres','Berlin','Liège','Luik','Londen','Berlijn','Parijs','Charlie','Levi','Marie','Julie','Léa']);
 function tokens(s){
   const t=s.replace(/[.!?,;:]/g,' ').split(/\s+/).filter(Boolean);
   if(t.length&&!PROPER.has(t[0]))t[0]=t[0].charAt(0).toLowerCase()+t[0].slice(1);
@@ -833,9 +974,23 @@ function makeSentQ(s,kind){
     q.bank=shuffle(q.target.concat(distractTokens(q.target,'nl',s.th,2)).map((t,i)=>({id:i,t})));
     q.title='Vertaal de zin: tik de woorden in de goede volgorde';
   }else{
-    q.prod=true;q.prompt=s.nl;q.promptCls='nl sent';q.answers=[s.fr];q.show=s.fr;
+    q.prod=true;q.prompt=s.nl;q.promptCls='nl sent';q.answers=tsVariants([s.fr]);q.show=s.fr;
   }
   return q;
+}
+const tsFor=nums=>TS.filter(x=>nums.includes(x.th));
+const speakItems=nums=>itemsFor(nums).filter(i=>i.typable);
+const speakWordCount=nums=>speakItems(nums).length+numExtra(nums);
+function makeTsQ(x){
+  const q={kind:'ts',ts:true,tsObj:x,key:x.key,t:'o',prod:true,prompt:x.nl,promptCls:'nl sent ts',answers:tsVariants(x.fr),show:x.fr[0],
+    speak:speakText(x.fr[0].replace(/…/g,'Charlie')),frPrompt:x.frPrompt||''};
+  return q;
+}
+function buildTS(nums){return spread(shuffle(tsFor(nums).map(makeTsQ)));}
+function buildSpeakWords(nums){
+  const pool=new Set(nums),qs=speakItems(nums).map(it=>makeQ(it,'nl2fr',pool));
+  for(let i=0;i<numExtra(nums);i++)qs.push(numQ('n_d2fr'));
+  return spread(shuffle(qs));
 }
 function spread(a){
   for(let i=1;i<a.length;i++){
@@ -870,6 +1025,7 @@ function cloneQ(q,pool){
   let c;
   if(q.num)c=numQ(q.kind,q.n);
   else if(q.sent)c=makeSentQ(q.sentObj,q.kind);
+  else if(q.ts)c=makeTsQ(q.tsObj);
   else c=makeQ(q.item,q.kind,pool);
   c.retry=true;c.tries=(q.tries||0)+1;c.noAuto=true;
   return c;
@@ -901,7 +1057,7 @@ function viewHome(){
   const first=!S.rounds&&!pr.length;
   let h=`<div class="screen"><div class="head">${fleurLogo}<div><h1>Allez, Frans!</h1><p>Oefen je woordjes, thema voor thema</p></div></div>
   <div class="pills"><div class="pill">⭐ ${starsTotal()} <span style="opacity:.6;font-weight:700">/ 30</span></div><div class="pill">🔥 ${streak()} ${streak()===1?'dag':'dagen'}</div><div class="pill">🏅 ${Object.keys(S.badges).length}</div></div>`;
-  if(first)h+=`<div class="hint">Begin bij thema 1. Per thema kun je flitskaarten, woorden en zinnen oefenen. Haal bij Woorden minstens 80% goed, dan gaat het volgende thema open.</div>`;
+  if(first)h+=`<div class="hint">Begin bij thema 1. Per thema kun je flitskaarten, woorden, zinnen en taalsituaties oefenen, ook alleen met praten. Haal bij Woorden minstens 80% goed, dan gaat het volgende thema open.</div>`;
   h+= pr.length
    ?`<button class="mix" data-act="theme" data-n="mix"><span class="ico">🔁</span><span><strong>Herhaal alles</strong><small>Alle ${itemsFor(pr).length} woorden en zinnen die je al hebt geoefend (${pr.length} thema${pr.length>1?'’s':''})</small></span></button>`
    :`<button class="mix locked" data-act="mixlocked"><span class="ico">🔁</span><span><strong>Herhaal alles</strong><small>Oefen eerst een thema, dan kun je hier alles herhalen</small></span></button>`;
@@ -925,6 +1081,9 @@ function wordRows(t){
   if(t.nums){
     h+=`<details class="card nums"><summary>Telwoorden 1-100</summary><div class="ng">`+Array.from({length:100},(_,k)=>`<span><b>${k+1}</b> ${frNum(k+1)}</span>`).join('')+`</div></details>`;
   }
+  if(t.ts&&t.ts.length){
+    h+=`<div class="wg" style="margin-top:22px">Taalsituaties</div>`+t.ts.map(x=>`<div class="card w"><div><b style="font-size:15px">${esc(x.fr[0])}</b><span>${esc(x.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(x.fr[0].replace(/…/g,'Charlie')))}" aria-label="Luister">🔊</button></div>`).join('');
+  }
   if(t.sents.length){
     h+=`<div class="wg" style="margin-top:22px">Zinnen</div>`+t.sents.map(s=>`<div class="card w"><div><b style="font-size:16px">${esc(s.fr)}</b><span>${esc(s.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(s.fr))}" aria-label="Luister">🔊</button></div>`).join('');
   }
@@ -932,6 +1091,13 @@ function wordRows(t){
 }
 const modeBtn=(m,emoji,color,title,sub)=>`<button class="mode" data-act="mode" data-m="${m}"><span class="mi" style="background:${color}">${emoji}</span><span class="mt"><strong>${title}</strong><small>${sub}</small></span><span class="go">›</span></button>`;
 
+function rulesHTML(n){
+  const r=RULES[n];if(!r)return '';
+  let h=`<details class="card rules"><summary>📐 Taalregels</summary>`+r.map(x=>`<div class="rl"><b>${esc(x.k)}</b><p>${x.p}</p>${x.img?`<img class="burger" src="${BURGER}" alt="ne, werkwoord, pas: een burger met het werkwoord in het midden">`:''}</div>`).join('');
+  const so=SOUND[n];
+  if(so)h+=`<div class="rl"><b>Uitspraak</b><p>${esc(so.tip)}</p><div class="snd">`+so.rows.map(x=>`<span><b>${esc(x[0])}</b> = ${esc(x[1])}</span>`).join('')+`</div></div>`;
+  return h+`</details>`;
+}
 function viewTheme(){
   const isMix=V.n==='mix';
   const nums=isMix?practicedList():[V.n];
@@ -952,28 +1118,35 @@ function viewTheme(){
   if(!isMix&&!isDone(t.n))h+=`<div class="hint">Haal bij <b>Woorden</b> minstens 80% goed om ${t.n<10?'thema '+(t.n+1)+' te openen':'dit thema af te ronden'}.</div>`;
   else if(!isMix)h+=`<div class="hint" style="background:#dff5e9">Thema af! Je mag zoveel oefenen als je wilt.</div>`;
   h+=`<div class="dlabel">Welke kant op?</div><div class="dirs">`+Object.keys(DIRS).map(d=>`<button data-act="dir" data-d="${d}" class="${dir===d?'on':''}">${DIRS[d]}</button>`).join('')+`</div>`;
-  const wq=wordQCount(nums,dir),sq=sentQCount(nums,dir);
+  const wq=wordQCount(nums,dir),sq=sentQCount(nums,dir),tq=tsFor(nums).length,spq=speakWordCount(nums);
   h+=modeBtn('flash','🃏','#8ec5ee','Flitskaarten',`${wq} kaarten${flashN?' · '+flashN+'× gedaan':''}`);
   h+=modeBtn('words','🔤','#f6c548','Woorden',`${wq} vragen · alle woorden komen langs${best?' · beste '+Math.round(best*100)+'%':''}`);
   h+=modeBtn('sent','🧩','#f6a9b9','Zinnen',`${sq} zinnen vertalen, praten en typen${sentBest?' · beste '+Math.round(sentBest*100)+'%':''}`);
+  if(tq)h+=modeBtn('ts','🗣️','#86d4b4','Taalsituaties',`${tq} situaties · wat zeg je dan? Praten en typen${!isMix&&T(t.n).tsBest?' · beste '+Math.round(T(t.n).tsBest*100)+'%':''}`);
+  h+=`<div class="dlabel" style="margin-top:14px">Alleen praten</div>`;
+  h+=modeBtn('speakw','🎤','#f6a9b9','Woordjes praten',`${spq} woordjes · Nederlands → Frans, alleen met je stem`);
+  if(tq)h+=modeBtn('speakts','🎤','#bfaef2','Taalsituaties praten',`${tq} situaties · alleen met je stem`);
+  if(!canSpeak)h+=`<p class="tiny" style="margin:0 0 8px">Praten werkt niet in deze browser. Je typt dan de antwoorden.</p>`;
   h+=`<p class="tiny" style="margin:6px 0 0">Foute antwoorden komen aan het eind van de ronde terug. Bij het Frans wissel je af tussen praten en typen.</p>`;
+  if(!isMix)h+=rulesHTML(t.n);
   if(!isMix)h+=`<h3 class="sec">Woordenlijst</h3>`+wordRows(t);
   return h+`</div>`;
 }
 
 function quizBody(q,r){
-  if(q.prod&&!q.mode){q.mode=(canSpeak&&r.alt%2===0)?'speak':'type';r.alt++;}
+  if(q.prod&&!q.mode){q.mode=(canSpeak&&(r.force==='speak'||r.alt%2===0))?'speak':'type';r.alt++;}
   if(r.curQ!==q){r.curQ=q;r.sel=[];r.listening=false;}
   const first=r.firstTotal;
   const cnt=q.retry?('Herhalen · nog '+(r.queue.length-r.i)):(r.i+1)+'/'+first;
   const pct=q.retry?100:Math.min(r.i,first)/first*100;
-  const chip=(q.num||q.sent)?'':`<span class="chip">${TYPELABEL[q.t]}</span>`;
+  const chip=(q.num||q.sent||q.ts)?'':`<span class="chip">${TYPELABEL[q.t]}</span>`;
   const rep=q.retry?`<span class="chip rep">Nog een keer</span>`:'';
   const mod=q.prod?(q.mode==='speak'?`<span class="chip m">🎤 Praten</span>`:`<span class="chip m">⌨️ Typen</span>`):'';
   let title=q.title;
   if(q.prod){
     const what=q.num?'het getal':q.sent?'de zin':'het';
-    title=q.mode==='speak'?`Zeg ${what} in het Frans`:`Typ ${what} in het Frans${q.num?'':' (let op de spelling)'}`;
+    if(q.ts)title=q.mode==='speak'?'Wat zeg je? Zeg het in het Frans':'Wat zeg je? Typ het in het Frans (let op de spelling)';
+    else title=q.mode==='speak'?`Zeg ${what} in het Frans`:`Typ ${what} in het Frans${q.num?'':' (let op de spelling)'}`;
   }
   let h=`<div class="screen quiz"><div class="qtop"><button class="x" data-act="quit" aria-label="Stoppen">✕</button><div class="bar"><i style="width:${pct}%"></i></div><span class="cnt">${cnt}</span></div>
   <div class="card qcard"><div class="chiprow" style="margin:0">${chip}${mod}${rep}</div>`;
@@ -985,6 +1158,7 @@ function quizBody(q,r){
     h+=`<div class="prompt"><button class="spk" data-act="sayq" style="width:76px;height:76px;font-size:32px" aria-label="Luister">🔊</button></div><button class="showw" data-act="showw">Toon het woord</button><div id="shown" class="prompt" style="display:none;padding-top:6px">${esc(q.prompt)}</div>`;
   }else{
     h+=`<div class="prompt ${q.promptCls}">${esc(q.prompt)}${/(^| )fr( |$)/.test(q.promptCls)?`<button class="spk" data-act="sayq" aria-label="Luister">🔊</button>`:''}</div>`;
+    if(q.frPrompt)h+=`<button class="showw" data-act="sayfr">🔊 Luister naar de vraag</button>`;
   }
   if(q.mode==='choice'){
     h+=`<div class="opts">`+q.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')+`</div>`;
@@ -1017,7 +1191,7 @@ function viewQuiz(){
 }
 
 function missedRows(list){
-  return list.map(m=>m.sentObj?`<div class="card w"><div><b style="font-size:16px">${esc(m.sentObj.fr)}</b><span>${esc(m.sentObj.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(m.sentObj.fr))}">🔊</button></div>`
+  return list.map(m=>m.tsObj?`<div class="card w"><div><b style="font-size:16px">${esc(m.tsObj.fr[0])}</b><span>${esc(m.tsObj.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(m.tsObj.fr[0].replace(/…/g,'Charlie')))}">🔊</button></div>`:m.sentObj?`<div class="card w"><div><b style="font-size:16px">${esc(m.sentObj.fr)}</b><span>${esc(m.sentObj.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(m.sentObj.fr))}">🔊</button></div>`
    :`<div class="card w"><div><b>${esc(m.item.fr)}</b><span>${esc(m.item.nl)}</span></div><button class="spk" data-act="say" data-t="${esc(speakText(m.item.fr))}">🔊</button></div>`).join('');
 }
 function viewResult(){
@@ -1025,7 +1199,7 @@ function viewResult(){
   const pct=Math.round(x.pct*100);
   const msg=x.pct>=1?'Parfait! Alles goed!':x.pct>=.9?'Magnifique!':x.pct>=PASS?'Très bien, gehaald!':x.pct>=.5?'Bijna! Nog even oefenen.':'Niet erg, oefen nog een keer.';
   let h=`<div class="screen res"><h2 style="font-size:28px;margin-top:6px">${msg}</h2>
-  <div class="big">${x.correct}/${x.total}</div><div>${pct}% in één keer goed${x.type==='sent'?' · zinnen':''}</div>
+  <div class="big">${x.correct}/${x.total}</div><div>${pct}% in één keer goed${{sent:' · zinnen',ts:' · taalsituaties',speakts:' · taalsituaties praten',speakw:' · woordjes praten'}[x.type]||''}</div>
   <div class="bigstars">${stars(x.stars,54)}</div>`;
   if(x.newlyDone&&x.theme)h+=`<p><b>Thema ${x.theme} af!</b>${x.theme<10?' Thema '+(x.theme+1)+' is nu open.':''}</p>`;
   else if(!x.mix&&x.type==='words'&&x.pct<PASS&&!isDone(x.theme))h+=`<p>Haal minstens 80% goed om door te gaan.</p>`;
@@ -1040,16 +1214,18 @@ function viewResult(){
 }
 
 /* flitskaarten */
+const PIC={'un menu':'📖','un café':'☕','un thé':'🍵','un jus de pomme':'🍎','un jus d’orange':'🍊','un soda (un coca, un fanta)':'🥤','un sandwich':'🥪','un croissant':'🥐','une crêpe':'🥞','une table':'🪑','une personne':'🧍','manger':'🍽️','boire':'🥤','seulement':'☝️','parfait':'👌','pour':'🎁'};
 function viewFlash(){
   const f=V.flash,c=f.queue[f.i];
   const frTxt=c.num?frNum(c.num):c.it.fr,nlTxt=c.num?String(c.num):c.it.nl;
   const frontIsFr=c.side==='fr';
   const front=frontIsFr?frTxt:nlTxt,back=frontIsFr?nlTxt:frTxt;
   const spk=`<button class="spk" data-act="say" data-t="${esc(speakText(frTxt))}" aria-label="Luister">🔊</button>`;
+  const pic=(!c.num&&PIC[c.it.fr])?`<span class="pic">${PIC[c.it.fr]}</span>`:'';
   const pct=f.known/f.total*100;
   return `<div class="screen quiz" style="padding-bottom:20px"><div class="qtop"><button class="x" data-act="fquit" aria-label="Stoppen">✕</button><div class="bar"><i style="width:${pct}%"></i></div><span class="cnt">${f.known}/${f.total}</span></div>
-  <div class="fcwrap"><div class="fc" id="fc" data-act="flip"><div class="face front"><small>${frontIsFr?'Frans':'Nederlands'}</small><b class="${frontIsFr?'':'nlw'}">${esc(front)}</b>${frontIsFr?spk:''}<small style="text-transform:none;letter-spacing:0;font-weight:700">Tik op de kaart om om te draaien</small></div>
-  <div class="face back" style="--c:${f.color}"><small>${frontIsFr?'Nederlands':'Frans'}</small><b class="${frontIsFr?'nlw':''}">${esc(back)}</b>${frontIsFr?'':spk}</div></div></div>
+  <div class="fcwrap"><div class="fc" id="fc" data-act="flip"><div class="face front"><small>${frontIsFr?'Frans':'Nederlands'}</small>${pic}<b class="${frontIsFr?'':'nlw'}">${esc(front)}</b>${frontIsFr?spk:''}<small style="text-transform:none;letter-spacing:0;font-weight:700">Tik op de kaart om om te draaien</small></div>
+  <div class="face back" style="--c:${f.color}"><small>${frontIsFr?'Nederlands':'Frans'}</small>${pic}<b class="${frontIsFr?'nlw':''}">${esc(back)}</b>${frontIsFr?'':spk}</div></div></div>
   <div class="fbtns hid" id="fbtns"><button class="btn alt" data-act="fagain" style="flex:1">Nog oefenen</button><button class="btn ok" data-act="fknow" style="flex:1">Wist ik</button></div></div>`;
 }
 function viewFlashRes(){
@@ -1092,10 +1268,10 @@ function touch(){const mix=V.n==='mix';if(!mix){T(V.n).touched=true;save();}}
 
 function startRound(type){
   const mix=V.n==='mix',nums=roundNums();
-  const qs=type==='sent'?buildSent(nums,S.dir):buildWords(nums,S.dir);
+  const qs=type==='sent'?buildSent(nums,S.dir):(type==='ts'||type==='speakts')?buildTS(nums):type==='speakw'?buildSpeakWords(nums):buildWords(nums,S.dir);
   if(!qs.length){toast('Hier is nog niets te oefenen.');return;}
   touch();stopListening();
-  V.round={type,mix,theme:mix?null:V.n,nums,queue:qs,i:0,firstTotal:qs.length,correct:0,missed:[],answered:false,alt:0,sel:[],curQ:null,noteShown:false,listening:false};
+  V.round={type,force:(type==='speakw'||type==='speakts')?'speak':null,mix,theme:mix?null:V.n,nums,queue:qs,i:0,firstTotal:qs.length,correct:0,missed:[],answered:false,alt:0,sel:[],curQ:null,noteShown:false,listening:false};
   V.screen='quiz';
   try{history.pushState({s:'quiz'},'');}catch(e){}
   render();window.scrollTo(0,0);
@@ -1111,10 +1287,12 @@ function finishRound(){
       const t=T(r.theme);t.rounds++;t.best=Math.max(t.best,pct);t.stars=starsFor(t.best);
       if(pct>=PASS&&!t.done){t.done=true;res.newlyDone=true;}
     }
-  }else{
+  }else if(r.type==='sent'){
     if(pct>=PASS)S.sentGood++;
     if(!r.mix){const t=T(r.theme);t.sentRounds++;t.sentBest=Math.max(t.sentBest,pct);}
-  }
+  }else if(r.type==='ts'){
+    if(!r.mix){const t=T(r.theme);t.tsRounds++;t.tsBest=Math.max(t.tsBest,pct);}
+  }else if(!r.mix){T(r.theme).spkRounds++;}
   res.newBadges=checkBadges();
   save();
   V.result=res;V.screen='result';
@@ -1129,7 +1307,7 @@ function answered(ok,q,info){
   if(!q.retry){
     if(ok)r.correct++;
     else{
-      const m=q.sentObj?{sentObj:q.sentObj,key:q.key}:q.item?{item:q.item,key:q.key}:null;
+      const m=q.tsObj?{tsObj:q.tsObj,key:q.key}:q.sentObj?{sentObj:q.sentObj,key:q.key}:q.item?{item:q.item,key:q.key}:null;
       if(m&&!r.missed.some(x=>x.key===m.key))r.missed.push(m);
     }
     if(q.item&&q.key){const w=S.words[q.key]||(S.words[q.key]={ok:0,miss:0});if(ok)w.ok++;else w.miss++;}
@@ -1137,7 +1315,8 @@ function answered(ok,q,info){
   if(!ok&&(q.tries||0)<2)r.queue.push(cloneQ(q,new Set(r.nums)));
   save();
   const last=r.i>=r.queue.length-1;
-  const pair=q.num?`<b>${esc(q.n)}</b> = ${esc(frNum(q.n))}`:q.sent?`<b>${esc(q.sentObj.fr)}</b><br>${esc(q.sentObj.nl)}`:`<b>${esc(q.item.fr)}</b> = ${esc(q.item.nl)}`;
+  const wild=q.ts&&q.tsObj.fr.some(a=>a.indexOf('…')>=0);
+  const pair=q.ts?`<b>${esc(q.tsObj.fr[0])}</b>${q.tsObj.fr.length>1?`<br><span style="font-size:13px">Ook goed: ${q.tsObj.fr.slice(1,3).map(esc).join(' · ')}</span>`:''}${wild?'<br><span style="font-size:13px">(… = je eigen naam)</span>':''}`:q.num?`<b>${esc(q.n)}</b> = ${esc(frNum(q.n))}`:q.sent?`<b>${esc(q.sentObj.fr)}</b><br>${esc(q.sentObj.nl)}`:`<b>${esc(q.item.fr)}</b> = ${esc(q.item.nl)}`;
   let extra='';
   if(info.heard!==undefined)extra+=`<br><span style="font-size:13px">Ik hoorde: “${esc(info.heard)}”</span>`;
   if(!ok&&info.typed!==undefined){
@@ -1202,6 +1381,7 @@ const actions={
   nexttheme(){V.n=V.result.theme+1;V.screen='theme';render();window.scrollTo(0,0);},
   say(b){speak(b.dataset.t);},
   sayq(){const q=V.round.queue[V.round.i];speak(q.speak);},
+  sayfr(){const q=V.round.queue[V.round.i];speak(q.frPrompt);},
   showw(b){const e=$('#shown');if(e){e.style.display='flex';}b.style.display='none';},
   quit(){
     const bg=document.createElement('div');bg.className='sheetbg';
@@ -1241,7 +1421,7 @@ const actions={
         render();return;
       }
       const heard=res.alts[0]||'';
-      if(checkSpoken(res.alts,q.answers,q.sent,q.num?String(q.n):null)){answered(true,q,{heard});}
+      if(checkSpoken(res.alts,q.answers,q.sent||q.ts,q.num?String(q.n):null)){answered(true,q,{heard});}
       else{
         q.speakTries=(q.speakTries||0)+1;
         if(q.speakTries<2){if(st2)st2.textContent='Ik hoorde: “'+heard+'”. Probeer nog één keer, of tik op Liever typen.';}
